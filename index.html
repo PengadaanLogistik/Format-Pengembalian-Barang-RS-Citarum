@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Pengembalian Barang Logistik – RS Panti Wilasa Citarum</title>
+<meta name="claude:search" content="Aplikasi web pengembalian barang logistik Rumah Sakit Panti Wilasa Citarum. Unit mengisi form pengembalian dengan foto dan kondisi barang; petugas logistik masuk dengan kata sandi, melihat pengajuan dan mengunduh rekap Excel. Tampilan bernuansa biru.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<style>
+:root{--bg:#eef5fd;--card:#fff;--tx:#0f2a47;--mut:#5b7491;--pri:#0b5ed7;--pri2:#084298;--line:#cfe0f5;--soft:#e3effd;--ok:#157347;--bad:#c62828;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0a1626;--card:#10233b;--tx:#e6f0fc;--mut:#8fa9c7;--pri:#4d94ff;--pri2:#2f6fd6;--line:#22405f;--soft:#14304f;--ok:#5ac28a;--bad:#ff7b7b;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0a1626;--card:#10233b;--tx:#e6f0fc;--mut:#8fa9c7;--pri:#4d94ff;--pri2:#2f6fd6;--line:#22405f;--soft:#14304f;--ok:#5ac28a;--bad:#ff7b7b;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.5}
+header{background:linear-gradient(135deg,#0b5ed7,#084298);color:#fff;padding:22px 16px 18px}
+.wrap{max-width:1000px;margin:0 auto;padding:0 14px}
+header .wrap{padding:0}
+h1{margin:0;font-size:1.35rem}
+header p{margin:4px 0 0;opacity:.9;font-size:.92rem}
+nav{display:flex;gap:8px;margin-top:16px}
+nav button{flex:1;padding:11px;border:0;border-radius:10px;background:rgba(255,255,255,.16);color:#fff;font-size:.95rem;font-weight:600;cursor:pointer}
+nav button.on{background:#fff;color:#084298}
+main{padding:18px 0 40px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;box-shadow:0 2px 10px rgba(11,94,215,.07)}
+h2{margin:0 0 14px;font-size:1.1rem;color:var(--pri)}
+label{display:block;font-weight:600;font-size:.88rem;margin:14px 0 5px}
+input,select{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:9px;background:var(--bg);color:var(--tx);font:inherit}
+input:focus,select:focus{outline:2px solid var(--pri);border-color:transparent}
+input[readonly]{background:var(--soft);font-weight:700;letter-spacing:2px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:640px){.row{grid-template-columns:1fr}}
+.rad{display:flex;gap:10px}
+.rad label{flex:1;margin:0;border:1px solid var(--line);border-radius:9px;padding:10px;text-align:center;cursor:pointer;font-weight:600;background:var(--bg)}
+.rad input{width:auto;margin-right:6px}
+.rad label:has(input:checked){background:var(--soft);border-color:var(--pri);color:var(--pri)}
+.prev{margin-top:8px;max-width:180px;border-radius:9px;border:1px solid var(--line);display:none}
+.btn{background:var(--pri);color:#fff;border:0;border-radius:10px;padding:12px 18px;font:inherit;font-weight:700;cursor:pointer}
+.btn:hover{background:var(--pri2)}.btn:disabled{opacity:.6}
+.btn.ghost{background:var(--soft);color:var(--pri)}
+.full{width:100%;margin-top:20px}
+.msg{margin-top:12px;padding:10px 12px;border-radius:9px;font-size:.92rem;display:none}
+.msg.ok{display:block;background:rgba(21,115,71,.12);color:var(--ok)}
+.msg.er{display:block;background:rgba(198,40,40,.12);color:var(--bad)}
+.tools{display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between;margin-bottom:12px}
+.tw{overflow-x:auto;border:1px solid var(--line);border-radius:10px}
+table{border-collapse:collapse;width:100%;min-width:860px;font-size:.88rem}
+th{background:var(--soft);color:var(--pri);text-align:left;padding:10px;white-space:nowrap}
+td{padding:9px 10px;border-top:1px solid var(--line);vertical-align:middle}
+td img{width:52px;height:52px;object-fit:cover;border-radius:7px;cursor:pointer;border:1px solid var(--line)}
+.tag{padding:3px 9px;border-radius:99px;font-size:.78rem;font-weight:700}
+.tag.b{background:rgba(21,115,71,.15);color:var(--ok)}.tag.r{background:rgba(198,40,40,.15);color:var(--bad)}
+.empty{text-align:center;color:var(--mut);padding:26px}
+.hide{display:none!important}
+#lb{position:fixed;inset:0;background:rgba(0,0,0,.8);display:none;align-items:center;justify-content:center;z-index:50;padding:16px}
+#lb img{max-width:100%;max-height:100%;border-radius:10px}
+footer{text-align:center;color:var(--mut);font-size:.8rem;padding:0 0 24px}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+<div style="display:flex;align-items:center;gap:12px"><svg id="logo" width="52" height="52" viewBox="0 0 52 52" role="img" aria-label="Logo RS Panti Wilasa Citarum"><rect width="52" height="52" rx="12" fill="#fff"/><path d="M21 10h10v11h11v10H31v11H21V31H10V21h11z" fill="#0b5ed7"/></svg><div><h1>Pengembalian Barang Logistik</h1>
+<p>Rumah Sakit Panti Wilasa Citarum</p></div></div>
+<nav><button id="tU" class="on">Form Unit</button><button id="tL">Petugas Logistik</button></nav>
+</div></header>
+
+<main class="wrap">
+<!-- POV UNIT -->
+<section id="vU" class="card">
+<h2>Form Pengembalian Barang</h2>
+<form id="f" onsubmit="return false">
+<div class="row">
+<div><label>Nomor Surat</label><input id="no" readonly value="000000"></div>
+<div><label for="tgl">Tanggal Pengembalian</label><input id="tgl" type="date" required></div>
+</div>
+<label for="unit">Nama Unit yang Mengembalikan</label>
+<select id="unit" required><option value="">— Pilih unit —</option></select>
+<label for="pet">Nama Petugas Pengirim</label>
+<input id="pet" required placeholder="Nama lengkap petugas">
+<label for="brg">Nama Barang</label>
+<input id="brg" required placeholder="Contoh: Kursi roda, tensimeter, dll.">
+<label>Kondisi Barang</label>
+<div class="rad"><label><input type="radio" name="kon" value="Baik" checked>Baik</label><label><input type="radio" name="kon" value="Rusak">Rusak</label></div>
+<div><label for="f2">Foto Pengembalian Barang</label><input id="f2" type="file" accept="image/*" required><img id="p2" class="prev" alt="Pratinjau foto pengembalian"></div>
+<button id="sub" class="btn full" type="button">Kirim Pengembalian</button>
+<div id="m1" class="msg"></div>
+</form>
+</section>
+
+<!-- POV LOGISTIK -->
+<section id="vL" class="card hide">
+<div id="login">
+<h2>Masuk Petugas Logistik</h2>
+<label for="pw">Kata sandi</label>
+<input id="pw" type="password" placeholder="Masukkan kata sandi" autocomplete="off">
+<button id="go" class="btn full" type="button">Masuk</button>
+<div id="m2" class="msg"></div>
+</div>
+<div id="panel" class="hide">
+<div class="tools">
+<h2 style="margin:0">Daftar Pengajuan Pengembalian <span id="cnt" style="color:var(--mut);font-weight:400"></span></h2>
+<div style="display:flex;gap:8px"><button id="xl" class="btn" type="button">⬇ Unduh Excel</button><button id="out" class="btn ghost" type="button">Keluar</button></div>
+</div>
+<div class="tw"><table>
+<thead><tr><th>No</th><th>No. Surat</th><th>Tanggal</th><th>Unit</th><th>Petugas</th><th>Barang</th><th>Kondisi</th><th>Foto Pengembalian</th></tr></thead>
+<tbody id="tb"></tbody></table></div>
+<div id="m3" class="msg"></div>
+</div>
+</section>
+</main>
+<footer>© Logistik RS Panti Wilasa Citarum</footer>
+<div id="lb"><img alt="Foto"></div>
+
+<script>
+const PASS="Logistik#2026";
+const UNITS=["Bagian Logistik","Bagian Akuntansi","Bagian AP","Bagian BPF","Bagian Cesemix (Global)","Bagian CSD/PSPM (Global)","Bagian Diklat","Bagian IKL (Global)","Bagian Instalasi Gizi (Global)","Bagian Instalasi Reka Medis (Global)","Bagian IT (Global)","Bagian Kasir","Bagian Keamanan","Bagian Kendaraan","Bagian Keuangan","Bagian Pemasaran","Bagian Pengadaan","Bagian Pengelolaan Linnen Terpadu (Global)","Bagian Piutang","Bagian SDM (Global)","Bagian Sekretariat (Global)","Bagian Umum","Bagian Unit Costumer Care","Bagian Unit Pendaftaran","Bagian UPKM","Bidang Keperawatan (Global)","Direksi","Farmasi Rawat Inap","Farmasi Rawat Jalan","Hemodialisa (Global)","IGD (Global)","Kamar Bersalin (Global)","Kamar Jenazah","Kamar Oprasi (Global)","Klinik Estetika","Kom. Etik dan Hukum","Kom. Farmasi dan Terapi","Kom Perawatan","Kom.PPI (Pencegahan dan pengendalian infeksi)","Kom. Tenaga Kesehatan Lain","Komite Medik (Global)","Komite Mutu Rumah Sakit","Laboraturium (Global)","Manajer","Pastoral (Global)","Penunjang Lainnya (Global)","Poliklinik Cattleya","Pusmarsa (Global)","Radiologi (Global)","Rawat Jalan (Global)","Rehabilitasi Medik (Global)","RS Kusuma","Ruang Anggrek","Ruang Bougenville","Ruang Cempaka","Ruang Daahlia","Ruang Edelwise","Ruang Flamboyan","Ruang Gardenia","Ruang HCU","Ruang Hortensia","Ruang Intensif (ICU)","Ruang Intensif Isolasi (ICU Isolasi)","Ruang Kamar Bayi","Ruang One Day Care","Ruang Peristi","Sie Askep dan Logistik Perawatan","Sie Mutu dan Profesi Keperawatan","SPI (Global)","Tim dan Kepanitiaan (Globbal)","Umum","Unit Homecare","Unit K3","Unit Kemoterapi","Unit KPRS","Unit Limbah dan Legal","Unit MCU","Unit Mutu dan Akreditasi","Unit PPI"];
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const pad=n=>String(n).padStart(6,"0");
+let db=null,assets=null,dl=null,rows=[],unsub=null;
+
+/* ---------- penyimpanan (bersama via db, cadangan localStorage) ---------- */
+function lsGet(){try{return JSON.parse(localStorage.getItem("ret")||"[]")}catch(e){return[]}}
+async function allRows(){
+  if(db){const s=await db.collection("returns").get();return s.docs.map(d=>d.data())}
+  return lsGet();
+}
+async function nextNo(){const r=await allRows();return pad(r.reduce((m,x)=>Math.max(m,parseInt(x.no,10)||0),0)+1)}
+async function saveRow(rec){
+  if(db){
+    for(let i=0;i<5;i++){
+      const ref=db.collection("returns").doc(rec.no);
+      const ex=await ref.get();
+      if(!ex.exists){await ref.set(rec);return rec}
+      rec.no=await nextNo();
+    }
+    throw new Error("Nomor surat bentrok, coba lagi.");
+  }
+  const a=lsGet();a.push(rec);try{localStorage.setItem("ret",JSON.stringify(a))}catch(e){throw new Error("Penyimpanan penuh.")}
+  return rec;
+}
+
+/* ---------- foto ---------- */
+function shrink(file,max,q){return new Promise((res,rej)=>{
+  const img=new Image(),u=URL.createObjectURL(file);
+  img.onload=()=>{const k=Math.min(1,max/Math.max(img.width,img.height));const c=document.createElement("canvas");
+    c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);c.getContext("2d").drawImage(img,0,0,c.width,c.height);
+    URL.revokeObjectURL(u);c.toBlob(b=>b?res({blob:b,url:c.toDataURL("image/jpeg",q)}):rej(new Error("Gagal memproses foto")),"image/jpeg",q)};
+  img.onerror=()=>rej(new Error("File bukan gambar yang valid"));img.src=u});}
+async function photo(file){
+  if(assets){try{const s=await shrink(file,1100,.75);const r=await assets.upload(s.blob);return{id:r.id}}catch(e){}}
+  const s=await shrink(file,420,.5);return{data:s.url};
+}
+const src=p=>!p?"":p.id?"/_blob/"+p.id:p.data;
+
+/* ---------- tampilan ---------- */
+function show(w){
+  $("vU").classList.toggle("hide",w!=="U");$("vL").classList.toggle("hide",w!=="L");
+  $("tU").classList.toggle("on",w==="U");$("tL").classList.toggle("on",w==="L");
+  if(w==="U")refreshNo();
+}
+$("tU").onclick=()=>show("U");$("tL").onclick=()=>show("L");
+UNITS.forEach(u=>{const o=document.createElement("option");o.value=u;o.textContent=u;$("unit").appendChild(o)});
+$("tgl").value=new Date().toISOString().slice(0,10);
+async function refreshNo(){try{$("no").value=await nextNo()}catch(e){$("no").value="000001"}}
+function msg(id,t,ok){const m=$(id);m.textContent=t;m.className="msg "+(ok?"ok":"er")}
+["2"].forEach(n=>$("f"+n).onchange=e=>{const f=e.target.files[0],p=$("p"+n);if(f){p.src=URL.createObjectURL(f);p.style.display="block"}else p.style.display="none"});
+
+$("sub").onclick=async()=>{
+  const f=$("f");if(!f.reportValidity())return;
+  const b=$("sub");b.disabled=true;b.textContent="Mengirim…";$("m1").className="msg";
+  try{
+    const p2=await photo($("f2").files[0]);
+    const rec={no:await nextNo(),tanggal:$("tgl").value,unit:$("unit").value,petugas:$("pet").value.trim(),barang:$("brg").value.trim(),
+      kondisi:document.querySelector('input[name=kon]:checked').value,fotoKembali:p2,waktu:new Date().toISOString()};
+    const s=await saveRow(rec);
+    msg("m1","Pengembalian berhasil dikirim dengan nomor surat "+s.no+".",true);
+    f.reset();$("tgl").value=new Date().toISOString().slice(0,10);$("p2").style.display="none";refreshNo();
+  }catch(e){msg("m1","Gagal mengirim: "+(e.message||"coba lagi"),false)}
+  b.disabled=false;b.textContent="Kirim Pengembalian";
+};
+
+/* ---------- petugas logistik ---------- */
+function render(){
+  $("cnt").textContent="("+rows.length+")";
+  const t=$("tb");
+  if(!rows.length){t.innerHTML='<tr><td colspan="8" class="empty">Belum ada pengajuan pengembalian.</td></tr>';return}
+  t.innerHTML=rows.map((r,i)=>`<tr><td>${i+1}</td><td><b>${esc(r.no)}</b></td><td>${esc(r.tanggal)}</td><td>${esc(r.unit)}</td><td>${esc(r.petugas)}</td><td>${esc(r.barang)}</td>
+  <td><span class="tag ${r.kondisi==="Baik"?"b":"r"}">${esc(r.kondisi)}</span></td>
+  <td><img data-s="${esc(src(r.fotoKembali))}" alt="Foto pengembalian"></td></tr>`).join("");
+  t.querySelectorAll("img").forEach(im=>{im.src=im.dataset.s;im.onclick=()=>{$("lb").firstElementChild.src=im.src;$("lb").style.display="flex"}});
+}
+$("lb").onclick=()=>$("lb").style.display="none";
+function load(){
+  if(unsub){unsub();unsub=null}
+  const sort=a=>{rows=a.sort((x,y)=>String(x.no).localeCompare(y.no));render()};
+  if(db){unsub=db.collection("returns").onSnapshot(s=>sort(s.docs.map(d=>d.data())),()=>msg("m3","Tidak bisa membaca data bersama.",false))}
+  else sort(lsGet());
+}
+function enter(){$("login").classList.add("hide");$("panel").classList.remove("hide");load()}
+$("go").onclick=()=>{
+  if($("pw").value===PASS){try{sessionStorage.setItem("lg","1")}catch(e){}enter()}
+  else msg("m2","Kata sandi salah.",false);
+};
+$("pw").onkeydown=e=>{if(e.key==="Enter")$("go").click()};
+$("out").onclick=()=>{try{sessionStorage.removeItem("lg")}catch(e){}if(unsub){unsub();unsub=null}$("panel").classList.add("hide");$("login").classList.remove("hide");$("pw").value="";$("m2").className="msg"};
+$("xl").onclick=async()=>{
+  if(!rows.length){msg("m3","Belum ada data untuk diunduh.",false);return}
+  const data=rows.map((r,i)=>({"No":i+1,"Nomor Surat":r.no,"Tanggal Pengembalian":r.tanggal,"Unit":r.unit,"Petugas Pengirim":r.petugas,"Nama Barang":r.barang,"Kondisi":r.kondisi,"Foto Pengembalian":r.fotoKembali?"Ada":"-","Waktu Input":new Date(r.waktu).toLocaleString("id-ID")}));
+  const ws=XLSX.utils.json_to_sheet(data);ws["!cols"]=[6,12,18,28,22,26,10,18,20].map(w=>({wch:w}));
+  const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,"Pengembalian Barang");
+  const out=XLSX.write(wb,{bookType:"xlsx",type:"array"});
+  const name="Pengembalian-Barang-Logistik-"+new Date().toISOString().slice(0,10)+".xlsx";
+  try{
+    if(dl)await dl.save({filename:name,data:out});
+    else{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([out]));a.download=name;a.click()}
+    msg("m3","File Excel siap diunduh.",true);
+  }catch(e){if(e&&e.code!=="declined")msg("m3","Gagal mengunduh: "+(e.message||""),false)}
+};
+
+/* ---------- inisialisasi kemampuan ---------- */
+(async()=>{
+  try{const c=window.claude;if(c){[db,assets,dl]=await Promise.all([c.use("db").catch(()=>null),c.use("assets").catch(()=>null),c.use("downloads").catch(()=>null)])}}catch(e){}
+  refreshNo();
+  try{if(sessionStorage.getItem("lg")==="1"&&!$("vL").classList.contains("hide"))enter()}catch(e){}
+})();
+</script>
+</body>
+</html>
